@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOIN_BANK_APP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for a more modern look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+    </style>
+    <script>
+        // Tailwind dark mode configuration
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-sans transition-colors duration-300">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Header -->
+    <header class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg shadow-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">MOIN_BANK_APP</div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm">Light</span>
+                    <label for="dark-mode-toggle" class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="dark-mode-toggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-300 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"></div>
+                    </label>
+                    <span class="text-sm">Dark</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- Message/Notification Area -->
+        <div id="message-area" class="fixed top-20 right-4 z-50 transition-transform duration-300 translate-x-[150%]" role="alert"></div>
+
+        <!-- Authentication Section -->
+        <section id="auth-section">
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg border border-transparent dark:border-gray-700">
+                <h2 class="text-2xl font-bold mb-6 text-center">Authenticate Access</h2>
+                <form id="auth-form" class="space-y-4">
+                    <div>
+                        <label for="auth-name" class="block text-sm font-medium mb-1">Name</label>
+                        <input type="text" id="auth-name" name="name" required class="w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="e.g., moin">
+                    </div>
+                    <div>
+                        <label for="auth-pin" class="block text-sm font-medium mb-1">PIN</label>
+                        <input type="password" id="auth-pin" name="pin" required class="w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="****">
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105">Login</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Main App Section (Hidden by default) -->
+        <section id="app-section" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Left Column: Forms -->
+                <div class="md:col-span-2 space-y-8">
+                    <!-- Deposit Form -->
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg border border-transparent dark:border-gray-700">
+                        <h2 class="text-xl font-bold mb-4">Deposit Funds</h2>
+                        <form id="deposit-form" class="space-y-4">
+                             <div>
+                                <label for="deposit-name" class="block text-sm font-medium mb-1">Your Name</label>
+                                <input type="text" id="deposit-name" name="name" required class="w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="e.g., moin">
+                            </div>
+                            <div>
+                                <label for="deposit-amount" class="block text-sm font-medium mb-1">Amount</label>
+                                <input type="number" id="deposit-amount" name="amount" min="1" required class="w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="Enter amount">
+                            </div>
+                            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105">Deposit</button>
+                        </form>
+                    </div>
+
+                    <!-- Bank Transfer Form -->
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg border border-transparent dark:border-gray-700">
+                        <h2 class="text-xl font-bold mb-4">Bank Transfer</h2>
+                        <form id="transfer-form" class="space-y-4">
+                            <h3 class="font-semibold text-lg border-b dark:border-gray-600 pb-2">Sender Details</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="transfer-sender-name" class="block text-sm font-medium mb-1">Your Name</label>
+                                    <input type="text" id="transfer-sender-name" name="sender_name" required class="w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="e.g., moin">
+                                </div>
+                                <div>
+                                    <label for="transfer-sender-pin" class="block text-sm font-medium mb-1">Your PIN</label>
+                                    <input type="password" id="transfer-sender-pin" name="sender_pin" required class="w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="****">
+                                </div>
+                            </div>
+                             <h3 class="font-semibold text-lg border-b dark:border-gray-600 pb-2 pt-4">Recipient Details</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="transfer-recipient-name" class="block text-sm font-medium mb-1">Recipient Name</label>
+                                    <input type="text" id="transfer-recipient-name" name="recipient_name" required class="w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="e.g., minhal">
+                                </div>
+                                <div>
+                                    <label for="transfer-amount" class="block text-sm font-medium mb-1">Amount</label>
+                                    <input type="number" id="transfer-amount" name="amount" min="1" required class="w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="Enter amount">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105">Transfer</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right Column: Balances Panel -->
+                <div class="md:col-span-1">
+                     <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-transparent dark:border-gray-700 sticky top-24">
+                        <h2 class="text-xl font-bold mb-4 border-b dark:border-gray-600 pb-2">Account Balances</h2>
+                        <div id="balances-panel" class="space-y-4 max-h-[60vh] overflow-y-auto">
+                            <!-- Balances will be injected here -->
+                            <p class="text-gray-500 dark:text-gray-400">Loading balances...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- STATE & CONFIG ---
+    const API_BASE_URL = 'http://127.0.0.1:8000';
+    let authenticatedUser = null;
+    let messageTimeout;
+
+    // --- DOM ELEMENTS ---
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    const authSection = document.getElementById('auth-section');
+    const appSection = document.getElementById('app-section');
+    const messageArea = document.getElementById('message-area');
+    const balancesPanel = document.getElementById('balances-panel');
+
+    const authForm = document.getElementById('auth-form');
+    const depositForm = document.getElementById('deposit-form');
+    const transferForm = document.getElementById('transfer-form');
+    
+    const depositNameInput = document.getElementById('deposit-name');
+    const transferSenderNameInput = document.getElementById('transfer-sender-name');
+
+    // --- DARK MODE LOGIC ---
+    const applyDarkMode = (isDark) => {
+        if (isDark) {
+            document.documentElement.classList.add('dark');
+            darkModeToggle.checked = true;
+        } else {
+            document.documentElement.classList.remove('dark');
+            darkModeToggle.checked = false;
+        }
+    };
+
+    darkModeToggle.addEventListener('change', () => {
+        localStorage.setItem('darkMode', darkModeToggle.checked);
+        applyDarkMode(darkModeToggle.checked);
+    });
+    
+    applyDarkMode(localStorage.getItem('darkMode') === 'true');
+
+    // --- API HELPER ---
+    async function fetchAPI(endpoint, method = 'GET', body = null) {
+        const options = {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: body ? JSON.stringify(body) : null,
+        };
+        try {
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ detail: 'An unknown error occurred.' }));
+                throw new Error(errorData.detail || 'Request failed');
+            }
+            // Handle responses with no content
+            const contentType = response.headers.get("content-type");
+            if (contentType && contentType.indexOf("application/json") !== -1) {
+                return await response.json();
+            }
+            return { success: true }; 
+        } catch (error) {
+            console.error(`API Error on ${endpoint}:`, error);
+            throw error;
+        }
+    }
+
+    // --- UI & NOTIFICATION LOGIC ---
+    function showMessage(message, isError = false) {
+        clearTimeout(messageTimeout);
+        messageArea.innerHTML = `<div class="px-4 py-3 rounded-lg shadow-xl ${isError ? 'bg-red-500' : 'bg-green-500'} text-white">${message}</div>`;
+        messageArea.classList.remove('translate-x-[150%]');
+        messageArea.classList.add('translate-x-0');
+        messageTimeout = setTimeout(() => {
+            messageArea.classList.remove('translate-x-0');
+            messageArea.classList.add('translate-x-[150%]');
+        }, 4000);
+    }
+
+    function renderBalances(accounts) {
+        balancesPanel.innerHTML = '';
+        if (!accounts || Object.keys(accounts).length === 0) {
+            balancesPanel.innerHTML = '<p>No account data available.</p>';
+            return;
+        }
+        for (const [name, data] of Object.entries(accounts)) {
+            const accountDiv = document.createElement('div');
+            accountDiv.className = `p-3 rounded-lg flex justify-between items-center transition-colors ${name === authenticatedUser ? 'bg-indigo-100 dark:bg-indigo-900/50' : 'bg-gray-100 dark:bg-gray-700'}`;
+            accountDiv.innerHTML = `
+                <span class="font-medium capitalize">${name}</span>
+                <span class="font-mono text-lg">${parseFloat(data.balance).toLocaleString('en-US', { style: 'currency', currency: 'PKR' })}</span>
+            `;
+            balancesPanel.appendChild(accountDiv);
+        }
+    }
+
+    async function refreshBalances() {
+        try {
+            const accounts = await fetchAPI('/accounts'); 
+            // Assuming the FastAPI in-memory 'users' dict is returned. Let's remap it for consistency.
+            const mappedAccounts = {};
+            for(const [name, data] of Object.entries(accounts)) {
+                mappedAccounts[name] = { balance: data.balance };
+            }
+            renderBalances(mappedAccounts);
+        } catch (error) {
+            showMessage('Failed to load account balances.', true);
+        }
+    }
+
+    // --- FORM EVENT LISTENERS ---
+    authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(authForm);
+        const name = formData.get('name');
+        const pin = parseInt(formData.get('pin'), 10);
+        
+        try {
+            await fetchAPI(`/authenticate?name=${name}&pin_number=${pin}`, 'POST');
+            authenticatedUser = name;
+            showMessage(`Welcome, ${name}!`);
+            authSection.classList.add('hidden');
+            appSection.classList.remove('hidden');
+            depositNameInput.value = name; // Pre-fill name
+            transferSenderNameInput.value = name; // Pre-fill name
+            await refreshBalances();
+        } catch (error) {
+            showMessage(String(error.message || 'Authentication failed!'), true);
+        }
+    });
+
+    depositForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(depositForm);
+        const name = formData.get('name');
+        const amount = parseFloat(formData.get('amount'));
+
+        try {
+            const result = await fetchAPI(`/deposit?name=${name}&amount=${amount}`, 'POST');
+            showMessage(`Successfully deposited ${amount.toLocaleString('en-US', { style: 'currency', currency: 'PKR' })} to ${name}'s account.`);
+            runConfetti();
+            await refreshBalances();
+            depositForm.reset();
+            depositNameInput.value = authenticatedUser; // Re-fill name
+        } catch (error) {
+            showMessage(String(error.message || 'Deposit failed!'), true);
+        }
+    });
+
+    transferForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(transferForm);
+        const sender_name = formData.get('sender_name');
+        const sender_pin = parseInt(formData.get('sender_pin'), 10);
+        const recipient_name = formData.get('recipient_name');
+        const amount = parseFloat(formData.get('amount'));
+        
+        const endpoint = `/bank-transfer?sender_name=${sender_name}&sender_pin=${sender_pin}&recipient_name=${recipient_name}&amount=${amount}`;
+
+        try {
+            await fetchAPI(endpoint, 'POST');
+            showMessage(`Successfully transferred ${amount.toLocaleString('en-US', { style: 'currency', currency: 'PKR' })} to ${recipient_name}.`);
+            runConfetti();
+            await refreshBalances();
+            transferForm.reset();
+            transferSenderNameInput.value = authenticatedUser; // Re-fill name
+        } catch (error) {
+             showMessage(String(error.message || 'Transfer failed!'), true);
+        }
+    });
+    
+    // --- CONFETTI ANIMATION ---
+    function runConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const particleCount = 200;
+        const colors = ["#4f46e5", "#6366f1", "#818cf8", "#a5b4fc", "#ddd6fe"];
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                radius: Math.random() * 4 + 1,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speed: Math.random() * 3 + 1,
+                tilt: Math.random() * 10 - 5,
+                tiltAngle: 0,
+                tiltAngleIncrement: Math.random() * 0.07 + 0.05
+            });
+        }
+
+        let startTime = Date.now();
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.y += p.speed;
+                p.tiltAngle += p.tiltAngleIncrement;
+                p.x += Math.sin(p.tiltAngle) * 2;
+                p.tilt = Math.sin(p.tiltAngle) * 15;
+
+                ctx.beginPath();
+                ctx.lineWidth = p.radius * 2;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.radius, p.y);
+                ctx.lineTo(p.x + p.radius, p.y + p.tilt + p.radius);
+                ctx.stroke();
+
+                if (p.y > canvas.height) {
+                    particles[i] = { ...p, x: Math.random() * canvas.width, y: -20 };
+                }
+            });
+
+            if (Date.now() - startTime < 3000) {
+                 requestAnimationFrame(animate);
+            } else {
+                 ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+        animate();
+    }
+});
+</script>
+
+</body>
+</html>

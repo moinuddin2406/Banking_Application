@@ -1,6 +1,15 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allows all origins
+    allow_credentials=True,
+    allow_methods=["*"],  # Allows all methods
+    allow_headers=["*"],  # Allows all headers
+)
 
 users = {
          "moin" :{"pin" :1234, "balance" :5000},
@@ -11,6 +20,11 @@ users = {
 @app.get("/")
 def read_root():
     return {"message": "Bank API running"}
+
+
+@app.get("/accounts")
+def get_accounts():
+    return users
 
 
 @app.post("/authenticate")
